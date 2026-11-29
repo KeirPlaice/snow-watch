@@ -111,6 +111,10 @@
 .sw-chg{display:block;font-size:12px;text-align:right}
 .sw-up{color:#C4122F}.sw-down{color:#1A7F37}
 .sw-tile-stale{font-size:12px;font-weight:600;margin-top:2px}
+.sw-obs-link{margin-top:var(--cds-gap-sm)}
+.sw-reg-rest{list-style:none;margin-left:-1rem}
+.sw-reg-rest summary{cursor:pointer;color:var(--color-fg-muted)}
+.sw-chart-empty{min-height:0!important;height:auto!important}
 .sw-sat-layer{position:absolute;inset:0}
 .sw-sat-tile{transition:opacity .15s}
 .sw-sat-attr{position:absolute;right:4px;bottom:4px;font-size:10px;line-height:1.2;padding:1px 4px;border-radius:3px;background:rgba(255,255,255,.75);color:#333;pointer-events:none;z-index:1}
@@ -1557,15 +1561,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://avalanche.state.co.us/" target="_blank" rel="noopener">CAIC observations</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;rmnp&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 43 by 47 km: the Never Summer Mountains, Trail Ridge, the Mummy Range, the Bear Lake corridor and Glacier Gorge, Longs Peak and Wild Basin. Zoom in and it sharpens to 5 m lidar.&quot;, &quot;map_caveat&quot;: &quot;Slopes from USGS 3DEP lidar (1 m bare-earth terrain from 2020–2023 surveys) resampled to 5 m, covering the whole map; forest doesn't show as false steep ground. Zoomed out, the map shows a 90 m summary of the 5 m steepness; the route check uses 5 m. Glaciers are named but not outlined. The park boundary isn't drawn. The stations are NRCS SNOTEL sites, mostly in sheltered openings in the trees, so they read snow and temperature well but not ridge conditions. Names from GeoNames (USGS GNIS); peaks are pinned to the summits of the earlier 30 m model, so a label can sit a few tens of metres off the top. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_rmnp&quot;, &quot;blocks&quot;: [&quot;t5_rmnp&quot;, 10, 9]}"></div>
-
-    <div class="sw-avzone" data-zone="Rocky Mountain NP" id="avalanches-rmnp">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <p class="sw-note">Field reports aren't included for Colorado yet. The CAIC publishes observations and reported avalanches across the state at <a href="https://avalanche.state.co.us/" target="_blank" rel="noopener">avalanche.state.co.us</a>; check them for the Front Range before you go.</p>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
@@ -1698,15 +1698,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://www.data-avalanche.org/" target="_blank" rel="noopener">data-avalanche.org</a>; <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/" target="_blank" rel="noopener">SLF</a>; <a href="https://bollettinovalanghe.regione.vda.it/" target="_blank" rel="noopener">Aosta Valley</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;chamonix&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 36 by 36 km over the whole Mont Blanc massif: the Aiguilles Rouges and Le Buet, the Chamonix valley from Les Houches to Le Tour, the Vallée Blanche and Mer de Glace, Argentière, the Trient and Swiss Val Ferret, and Courmayeur with the Italian Val Veny and Val Ferret. Zoom in and it sharpens to 5 m lidar on the French and Swiss sides.&quot;, &quot;map_caveat&quot;: &quot;Slopes from lidar terrain models at 5 m: IGN LiDAR HD on the French side and swisstopo swissALTI3D (flown 2024) on the Swiss side. Both are bare-earth, so forest doesn't show as false steep ground. The Italian side (Courmayeur, Val Veny, the Italian Val Ferret) is still the 30 m Copernicus model, smoothed and with summits clipped, so slopes there read softer than they are; the models are blended over about 50 m at the border. Zoomed out, the map shows a 90 m summary of the 5 m steepness; the route check uses 5 m. On glaciers, lidar shows the ice surface on the day it was flown, which changes year to year. Crevasses and serac fall are not avalanche terrain in this model and are not mapped: on glaciers they are often the bigger hazard. Glacier outlines from the Sentinel-2 glacier inventory of the Alps (2015), so today's ice is smaller. Names from GeoNames (France, Italy, Switzerland); peaks are pinned to the model summit. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_chx&quot;, &quot;blocks&quot;: [&quot;t5_chx&quot;, 7, 7]}"></div>
-
-    <div class="sw-avzone" data-zone="Chamonix" id="avalanches-chamonix">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <details class="sw-how"><summary>How this works</summary><p class="sw-note">Field reports aren't included for the Mont Blanc massif yet. Observed avalanches are shared at <a href="https://www.data-avalanche.org/" target="_blank" rel="noopener">data-avalanche.org</a> (French Alps) and in the SLF and Aosta Valley bulletins; the Chamonix guides' office and the PGHM post conditions too. Check them before you go.</p></details>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
@@ -1864,15 +1860,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/" target="_blank" rel="noopener">SLF observations</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;andermatt&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 28 by 18 km around the Urseren valley: Andermatt and Gemsstock, the Oberalp Pass and Tujetsch, Realp and the Furka Pass, the Galenstock and Dammastock with the Rhone glacier, Göschenen and the Göscheneralp, and the Gotthard Pass to above Airolo. Zoom in and it sharpens to 5 m lidar.&quot;, &quot;map_caveat&quot;: &quot;Slopes from swisstopo's swissALTI3D (2 m lidar, bare-earth, flown 2022–2025) averaged to 5 m, covering the whole map; forest doesn't show as false steep ground. Zoomed out, the map shows a 30 m summary of the 5 m steepness; the route check uses 5 m. On glaciers, lidar shows the ice surface on the day it was flown, which changes year to year. Crevasses and serac fall are not avalanche terrain in this model and are not mapped. Glacier outlines from the Sentinel-2 glacier inventory of the Alps (2015), so today's ice is smaller. Names from GeoNames; peaks are pinned to the 5 m model summit. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_and&quot;, &quot;blocks&quot;: [&quot;t5_and&quot;, 4, 6]}"></div>
-
-    <div class="sw-avzone" data-zone="Andermatt" id="avalanches-andermatt">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <p class="sw-note">Field reports aren't included for Andermatt yet. The SLF publishes observations and recent avalanches with its bulletin at <a href="https://www.slf.ch/en/avalanche-bulletin-and-snow-situation/" target="_blank" rel="noopener">slf.ch</a> and in its White Risk app. Check them before you go.</p>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
@@ -2028,15 +2020,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://bpa.icgc.cat/" target="_blank" rel="noopener">ICGC bulletin notes</a>; <a href="https://lauegi.conselharan.org/" target="_blank" rel="noopener">Val d'Aran (Lauegi)</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;aiguestortes&quot;, &quot;contour&quot;: 50, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 30 by 26 km over the Vall de Boí and the national park: Boí Taüll, Taüll and Caldes de Boí, the Aigüestortes plain and the Sant Nicolau valley, Estany de Sant Maurici, Els Encantats and Espot, the Amitges and Colomers lakes, and the Bonaigua pass to the north-east. Zoom in and it sharpens to 5 m detail.&quot;, &quot;map_caveat&quot;: &quot;Slopes at 5 m from the ICGC's lidar-based bare-earth terrain model, so forest doesn't show as false steep ground. Zoomed out, the map shows a 30 m summary of the 5 m steepness; the route check uses 5 m. Avalanche paths from the ICGC's Map of Avalanche Zones of Catalonia (1:25,000): outlines show the largest avalanche that terrain, vegetation and records point to; no outline is not proof of no avalanches. Documented avalanches are the ICGC's record of observed events. The national park boundary isn't drawn. Names from the ICGC; peaks are pinned to the 5 m model summit. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-paths\&quot;&gt; Mapped avalanche paths&lt;/label&gt;\n&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-doc\&quot;&gt; Documented avalanches&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_paths documented_avalanches&quot;, &quot;terrain_src&quot;: &quot;terrain_aig&quot;, &quot;blocks&quot;: [&quot;t5_aig&quot;, 6, 6]}"></div>
-
-    <div class="sw-avzone" data-zone="Aigüestortes" id="avalanches-aiguestortes">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <details class="sw-how"><summary>How this works</summary><p class="sw-note">Catalonia has no public feed of field reports. The ICGC reports recent avalanche activity in its daily bulletin (above) once the season starts, and the Conselh Generau d'Aran publishes its own bulletin for the Val d'Aran at <a href="https://lauegi.conselharan.org/" target="_blank" rel="noopener">lauegi.conselharan.org</a>.</p></details>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
@@ -2190,15 +2178,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://www.regobs.no/" target="_blank" rel="noopener">regObs</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;romsdal&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 30 by 30 km around Romsdalen: Åndalsnes and Isfjorden, Romsdalshornet and the Venjetindane, Trollveggen and the Trolltindane, Kongen and Innfjorden, and the peaks east to Kalskråtinden and Breitinden. Zoom in and it sharpens to 5 m lidar.&quot;, &quot;map_caveat&quot;: &quot;Slopes from Kartverket's national elevation model (NHM DTM: airborne lidar at 1 m, bare earth), averaged to 5 m, covering the whole map; forest doesn't show as false steep ground. Zoomed out, the map shows a 30 m summary of the 5 m steepness; the route check uses 5 m. Names from GeoNames; peaks are pinned to the 5 m model summit, so heights can differ a few metres from the map you carry. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_rom&quot;, &quot;blocks&quot;: [&quot;t5_rom&quot;, 7, 7]}"></div>
-
-    <div class="sw-avzone" data-zone="Romsdal" id="avalanches-romsdal">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <p class="sw-note">Field reports aren't included for Norway yet. Observed avalanches, snow tests and danger signs are shared on <a href="https://www.regobs.no/" target="_blank" rel="noopener">regObs</a> and summarised in the Varsom bulletin's notes above. Check them before you go.</p>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
@@ -2331,15 +2315,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://www.regobs.no/" target="_blank" rel="noopener">regObs</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;jotunheimen&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 40 by 30 km over central Jotunheimen: Galdhøpiggen and Juvasshytta, Glittertind, Spiterstulen and Visdalen, Leirvassbu, and Memurubu, Gjende and Besseggen. Zoom in and it sharpens to 5 m lidar.&quot;, &quot;map_caveat&quot;: &quot;Slopes from Kartverket's national elevation model (NHM DTM: airborne lidar at 1 m, bare earth), averaged to 5 m, covering the whole map; forest doesn't show as false steep ground. Zoomed out, the map shows a 30 m summary of the 5 m steepness; the route check uses 5 m. Glaciers are named but not outlined, and on glaciers lidar shows the ice surface on the day it was flown. Crevasses and serac fall are not mapped. Names from GeoNames; peaks are pinned to the 5 m model summit, so heights can differ a few metres from the map you carry. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_jot&quot;, &quot;blocks&quot;: [&quot;t5_jot&quot;, 6, 8]}"></div>
-
-    <div class="sw-avzone" data-zone="Jotunheimen" id="avalanches-jotunheimen">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <p class="sw-note">Field reports aren't included for Norway yet. Observed avalanches, snow tests and danger signs are shared on <a href="https://www.regobs.no/" target="_blank" rel="noopener">regObs</a> and summarised in the Varsom bulletin's notes above. Check them before you go.</p>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
@@ -2493,15 +2473,11 @@ details.sw-how[open] > summary{display:none}
         <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
         <h3 class="sw-h3">Avalanche problems</h3>
         <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+        <p class="sw-note sw-obs-link">Field observations and recent avalanches aren't in this app for this area: <a href="https://www.regobs.no/" target="_blank" rel="noopener">regObs</a>.</p>
       </div>
     </div>
 
     <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;hemsedal&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 30 by 30 km around Hemsedal: the ski area and Totten, Skogshorn, Lykkja and Grøndalen, and the fells north towards Hemsedalsfjellet. Zoom in and it sharpens to 5 m lidar.&quot;, &quot;map_caveat&quot;: &quot;Slopes from Kartverket's national elevation model (NHM DTM: airborne lidar at 1 m, bare earth), averaged to 5 m, covering the whole map; forest doesn't show as false steep ground. Zoomed out, the map shows a 30 m summary of the 5 m steepness; the route check uses 5 m. Names from GeoNames; peaks are pinned to the 5 m model summit, so heights can differ a few metres from the map you carry. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_hem&quot;, &quot;blocks&quot;: [&quot;t5_hem&quot;, 7, 6]}"></div>
-
-    <div class="sw-avzone" data-zone="Hemsedal" id="avalanches-hemsedal">
-      <h2 class="sw-section">Recent avalanches</h2>
-      <p class="sw-note">Field reports aren't included for Norway yet. Observed avalanches, snow tests and danger signs are shared on <a href="https://www.regobs.no/" target="_blank" rel="noopener">regObs</a> and summarised in the Varsom bulletin's notes above. Check them before you go.</p>
-    </div>
 
 
     <h2 class="sw-section">On the ground, latest day</h2>
