@@ -84,7 +84,7 @@
     resetParams() { params = {}; saveParams(); redrawAll(); },
     onData(f) { onData.push(f); try { f(); } catch (e) { console.error(e); } },
     refresh() {},
-    setLink() {},
+    setLink(id) { try { if (id && location.hash !== '#' + id) history.replaceState(null, '', '#' + id); } catch (e) { /* file:// or sandboxed */ } }, // the address names the open tab, so it can be shared or bookmarked
   };
   window.swStandalone = true;
   window.swIndex = () => index; // for saving offline areas

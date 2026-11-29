@@ -115,6 +115,7 @@
 .sw-reg-rest{list-style:none;margin-left:-1rem}
 .sw-reg-rest summary{cursor:pointer;color:var(--color-fg-muted)}
 .sw-chart-empty{min-height:0!important;height:auto!important}
+.sw-linkbtn{font:inherit;font-size:var(--cds-font-size-caption);background:none;border:0;padding:0;margin-left:4px;color:#1A5FB4;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .sw-sat-layer{position:absolute;inset:0}
 .sw-sat-tile{transition:opacity .15s}
 .sw-sat-attr{position:absolute;right:4px;bottom:4px;font-size:10px;line-height:1.2;padding:1px 4px;border-radius:3px;background:rgba(255,255,255,.75);color:#333;pointer-events:none;z-index:1}
@@ -2647,5 +2648,20 @@ const named = location.hash.slice(1);
 if (named && document.getElementById(named)?.classList.contains('sw-zone')) showTab(named);
 else if (named === 'avalanches') showTab('rogers');
 else { const last = swStore('sw-last'); if (last && document.getElementById(last)?.classList.contains('sw-zone')) showTab(last); }
+// a link to an area opened while the app is already open
+window.addEventListener('hashchange', () => { const n = location.hash.slice(1); if (document.getElementById(n)?.classList.contains('sw-zone')) showTab(n); });
+// "Link to this area": share sheet on a phone, copy elsewhere
+if (window.swStandalone) for (const z of document.querySelectorAll('.sw-zone')) {
+  const sub = z.querySelector('.sw-sub'); if (!sub) continue;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sw-linkbtn'; b.textContent = 'Link to this area';
+  b.addEventListener('click', async () => {
+    const url = location.href.split('#')[0] + '#' + z.id, name = document.querySelector(`.sw-tab[data-tab="${z.id}"]`)?.textContent || z.id;
+    try {
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'Traça · ' + name, url }); return; }
+      await navigator.clipboard.writeText(url); b.textContent = 'Link copied'; setTimeout(() => { b.textContent = 'Link to this area'; }, 2000);
+    } catch (e) { if (!(e && e.name === 'AbortError')) { b.textContent = url; } }
+  });
+  sub.append(' ', b);
+}
 </script>
 
