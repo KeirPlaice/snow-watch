@@ -368,7 +368,7 @@ details.sw-how[open] > summary{display:none}
     <p>A route-checking tool with terrain gradients, plus today’s avalanche bulletins, snow conditions, and the week’s weather, refreshed every morning.</p>
   </header>
   <nav class="sw-ranges" aria-label="Mountain range"><button type="button" class="sw-range" data-range="bc" aria-pressed="true">British Columbia</button><button type="button" class="sw-range" data-range="rockies" aria-pressed="false">Rockies</button><button type="button" class="sw-range" data-range="alps" aria-pressed="false">Alps</button><button type="button" class="sw-range" data-range="pyrenees" aria-pressed="false">Pyrenees</button><button type="button" class="sw-range" data-range="norway" aria-pressed="false">Norway</button></nav>
-  <nav class="sw-tabs" role="tablist" aria-label="Zone"><button class="sw-tab" role="tab" data-tab="rogers" data-range="bc" aria-selected="true">Rogers Pass</button><button class="sw-tab" role="tab" data-tab="whitewater" data-range="bc" aria-selected="false">Whitewater</button><button class="sw-tab" role="tab" data-tab="kpass" data-range="bc" aria-selected="false">Kootenay Pass</button><button class="sw-tab" role="tab" data-tab="rossland" data-range="bc" aria-selected="false">Rossland Range</button><button class="sw-tab" role="tab" data-tab="rmnp" data-range="rockies" aria-selected="false" hidden>Rocky Mountain NP</button><button class="sw-tab" role="tab" data-tab="chamonix" data-range="alps" aria-selected="false" hidden>Chamonix</button><button class="sw-tab" role="tab" data-tab="andermatt" data-range="alps" aria-selected="false" hidden>Andermatt</button><button class="sw-tab" role="tab" data-tab="innsbruck" data-range="alps" aria-selected="false" hidden>Innsbruck</button><button class="sw-tab" role="tab" data-tab="vallter" data-range="pyrenees" aria-selected="false" hidden>Vallter / Ulldeter</button><button class="sw-tab" role="tab" data-tab="aiguestortes" data-range="pyrenees" aria-selected="false" hidden>Aigüestortes / Vall de Boí</button><button class="sw-tab" role="tab" data-tab="romsdal" data-range="norway" aria-selected="false" hidden>Romsdal</button><button class="sw-tab" role="tab" data-tab="jotunheimen" data-range="norway" aria-selected="false" hidden>Jotunheimen</button><button class="sw-tab" role="tab" data-tab="hemsedal" data-range="norway" aria-selected="false" hidden>Hemsedal</button></nav>
+  <nav class="sw-tabs" role="tablist" aria-label="Zone"><button class="sw-tab" role="tab" data-tab="rogers" data-range="bc" aria-selected="true">Rogers Pass</button><button class="sw-tab" role="tab" data-tab="whitewater" data-range="bc" aria-selected="false">Whitewater</button><button class="sw-tab" role="tab" data-tab="kpass" data-range="bc" aria-selected="false">Kootenay Pass</button><button class="sw-tab" role="tab" data-tab="rossland" data-range="bc" aria-selected="false">Rossland Range</button><button class="sw-tab" role="tab" data-tab="rmnp" data-range="rockies" aria-selected="false" hidden>Rocky Mountain NP</button><button class="sw-tab" role="tab" data-tab="chamonix" data-range="alps" aria-selected="false" hidden>Chamonix</button><button class="sw-tab" role="tab" data-tab="andermatt" data-range="alps" aria-selected="false" hidden>Andermatt</button><button class="sw-tab" role="tab" data-tab="innsbruck" data-range="alps" aria-selected="false" hidden>Innsbruck</button><button class="sw-tab" role="tab" data-tab="arlberg" data-range="alps" aria-selected="false" hidden>Arlberg</button><button class="sw-tab" role="tab" data-tab="vallter" data-range="pyrenees" aria-selected="false" hidden>Vallter / Ulldeter</button><button class="sw-tab" role="tab" data-tab="aiguestortes" data-range="pyrenees" aria-selected="false" hidden>Aigüestortes / Vall de Boí</button><button class="sw-tab" role="tab" data-tab="romsdal" data-range="norway" aria-selected="false" hidden>Romsdal</button><button class="sw-tab" role="tab" data-tab="jotunheimen" data-range="norway" aria-selected="false" hidden>Jotunheimen</button><button class="sw-tab" role="tab" data-tab="hemsedal" data-range="norway" aria-selected="false" hidden>Hemsedal</button></nav>
 
   <section class="sw-zone" id="rogers" data-zone="Rogers Pass" data-temp="Fidelity" data-wind="MacDonald West Shoulder">
     <p class="sw-sub">Glacier National Park, Selkirk Mountains, BC · forecast by Parks Canada via Avalanche Canada</p>
@@ -1540,6 +1540,217 @@ details.sw-how[open] > summary{display:none}
       </ul>
     </div>
   </section>
+  <section class="sw-zone" id="arlberg" data-zone="Arlberg" data-temp="Ulmer Hütte" data-wind="Valluga" hidden>
+    <p class="sw-sub">St Anton, St Christoph, Stuben, Zürs, Lech and Warth · bulletins by the avalanche warning services of Tirol and Vorarlberg</p>
+
+    <div class="sw-grid sw-grid-top">
+      <div class="sw-card" id="arlberg-danger">
+        <h2 class="sw-h">Avalanche danger</h2>
+        <details class="sw-how"><summary>How this works</summary><p class="sw-note">Danger above and below the bulletin's elevation threshold. The Arlberg sits where Tirol and Vorarlberg meet, and their two avalanche services split it into several micro-regions; this card shows the highest-rated, and the others are below.</p></details>
+        <div class="sw-danger" data-draw="danger" data-source="danger_now"></div>
+        <dl class="sw-meta">
+          <dt>Issued</dt><dd data-draw="cell" data-source="bulletins" data-field="issued" data-where="zone=Arlberg">—</dd>
+          <dt>Valid until</dt><dd data-draw="cell" data-source="bulletins" data-field="valid_until" data-where="zone=Arlberg">—</dd>
+        </dl>
+        <h3 class="sw-h3">Forecasts across the map</h3>
+        <p class="sw-note">Tirol and Vorarlberg split the map into micro-regions that can carry different ratings. The route check uses the region your route is in.</p>
+        <ul class="sw-regional" data-draw="regional" data-source="regional_forecasts"></ul>
+      </div>
+      <div class="sw-card" id="arlberg-bulletin">
+        <h2 class="sw-h">What the forecasters say</h2>
+        <p class="sw-note">The current bulletin's headline and snowpack notes. From the Tirol bulletin at avalanche.report or the Vorarlberg bulletin at avalanche-warnings.eu, whichever carries the highest rating today.</p>
+        <div class="sw-bulletin" data-draw="bulletin" data-source="bulletins"></div>
+        <h3 class="sw-h3">Avalanche problems</h3>
+        <div class="sw-problems" data-draw="problems" data-source="problems"></div>
+      </div>
+    </div>
+
+    <div class="sw-mapslot" hidden data-p="{&quot;zid&quot;: &quot;arlberg&quot;, &quot;contour&quot;: 100, &quot;park_legend&quot;: &quot;&quot;, &quot;map_note&quot;: &quot;About 31 by 26 km over the Arlberg: St Anton and St Christoph, the Valluga and Rendl, Stuben and the Albona, Zürs, Lech and Oberlech, Warth and Schröcken, and the Verwall valleys south of the pass. Zoom in and it sharpens to 5 m lidar.&quot;, &quot;map_caveat&quot;: &quot;Slopes from BEV's Austria-wide airborne lidar terrain model (ALS DTM, 1 m, bare earth, 2024 edition), averaged to 5 m, so forest doesn't show as false steep ground. In the strip of Germany at the north edge the 30 m Copernicus model fills in and reads softer. Zoomed out, the map shows a 30 m summary of the 5 m steepness; the route check uses 5 m. Names from GeoNames; peaks are pinned to the 5 m model summit. A planning aid, not a substitute for measuring slopes on the ground.&quot;, &quot;paths_toggle&quot;: &quot;&lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-glac\&quot; checked&gt; Glaciers&lt;/label&gt;\n        &lt;label class=\&quot;sw-paths-tog\&quot;&gt;&lt;input type=\&quot;checkbox\&quot; class=\&quot;sw-obs\&quot; checked&gt; Recent avalanche reports&lt;/label&gt;&quot;, &quot;paths_src&quot;: &quot; avalanche_reports glaciers&quot;, &quot;terrain_src&quot;: &quot;terrain_arl&quot;, &quot;blocks&quot;: [&quot;t5_arl&quot;, 6, 7]}"></div>
+
+    <div class="sw-avzone" data-zone="Arlberg" data-ref="Arlberg" id="avalanches-arlberg">
+      <h2 class="sw-section">Recent avalanches</h2>
+      <details class="sw-how"><summary>How this works</summary><p class="sw-note">Avalanche accidents from LAWIS, the Austrian avalanche incident database, and observations from the Tirol observer network (via avalanche.report), across the map area and just around it, last 30 days. Reports are a sample, not a full record: most avalanches are never reported, so few reports doesn't mean few avalanches.</p></details>
+      <p class="sw-av-sum" data-draw="av-sum" data-source="avalanche_reports">—</p>
+      <div class="sw-av-ctrl">
+        <label for="arlberg-av-range">Show reports</label>
+        <select id="arlberg-av-range" class="sw-av-range">
+          <option value="10">within 10 km of Arlberg</option>
+          <option value="25">within 25 km</option>
+          <option value="50">within 50 km</option>
+          <option value="all" selected>all, across the map</option>
+        </select>
+        <label class="sw-paths-tog"><input type="checkbox" class="sw-av-only"> Only reports with avalanches or warning signs</label>
+      </div>
+      <div class="sw-kpis sw-av-kpis">
+        <div><div class="sw-kpi"><span data-draw="cell" data-source="av_kpis" data-field="avalanche_reports" data-where="zone=Arlberg">—</span></div><div class="sw-tile-lab">reports of avalanches</div></div>
+        <div><div class="sw-kpi"><span data-draw="cell" data-source="av_kpis" data-field="largest" data-where="zone=Arlberg">—</span></div><div class="sw-tile-lab">largest size reported</div></div>
+        <div><div class="sw-kpi"><span data-draw="cell" data-source="av_kpis" data-field="sign_reports" data-where="zone=Arlberg">—</span></div><div class="sw-tile-lab">reports of warning signs</div></div>
+        <div><div class="sw-kpi"><span data-draw="cell" data-source="av_kpis" data-field="incidents" data-where="zone=Arlberg">—</span></div><div class="sw-tile-lab">people caught</div></div>
+      </div>
+      <div class="sw-card sw-wide">
+        <h3 class="sw-h">Reports by day</h3>
+        <p class="sw-note">Each bar is a day's reports, coloured by the most serious thing seen: an avalanche, warning signs (whumpfing, cracking, recent slides), or a general conditions report. Dated by the day of the outing.</p>
+        <div class="sw-chart sw-chart-short" data-draw="av-chart" data-source="avalanche_reports"></div>
+        <ul class="sw-legend">
+          <li><i class="sw-sw" style="background:var(--sw-av)"></i>Avalanche seen</li>
+          <li><i class="sw-sw" style="background:var(--sw-r1)"></i>Warning signs</li>
+          <li><i class="sw-sw" style="background:var(--cds-chart-muted)"></i>Conditions report</li>
+          <li><i class="sw-sw" style="background:#231F20"></i>Someone caught</li>
+        </ul>
+      </div>
+      <div class="sw-card sw-wide">
+        <h3 class="sw-h">The reports</h3>
+        <p class="sw-note">Select "Map" to jump to a report on the slope map above; reports beyond the map area have no map link.</p>
+        <div class="sw-tablebox sw-av-box">
+          <table class="sw-table sw-av-table" data-source="avalanche_reports" data-row-key="id">
+            <thead><tr>
+              <th data-field="date">Date</th>
+              <th data-field="title">Report</th>
+              <th data-field="dist_km" class="sw-num">From Arlberg (km)</th>
+              <th>What</th>
+              <th class="sw-hide-narrow">Details</th>
+              <th>Map</th>
+            </tr></thead>
+            <tbody data-draw="av-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <h2 class="sw-section">On the ground, latest day</h2>
+    <p class="sw-note">Daily summary from the automatic stations, valley to ridge. Today's figures are partial until the day ends.</p>
+    <div class="sw-tiles">
+      <div class="sw-tile" data-st="Ulmer Hütte" data-last="Max gust|gust_max_kmh|km/h"><div class="sw-tile-name">Ulmer Hütte</div></div>
+      <div class="sw-tile" data-st="Kapall" data-last="Max gust|gust_max_kmh|km/h"><div class="sw-tile-name">Kapall</div></div>
+      <div class="sw-tile" data-st="Zürs Hexenboden" data-last="Max gust|gust_max_kmh|km/h"><div class="sw-tile-name">Zürs Hexenboden</div></div>
+      <div class="sw-tile" data-st="Lech" data-last="Max gust|gust_max_kmh|km/h"><div class="sw-tile-name">Lech</div></div>
+      <div class="sw-tile" data-st="Warth" data-last="Max gust|gust_max_kmh|km/h"><div class="sw-tile-name">Warth</div></div>
+    </div>
+
+    <div class="sw-card sw-wide" id="arlberg-windcard">
+      <h2 class="sw-h">Wind, last 72 hours · Valluga</h2>
+      <p class="sw-note">At the Valluga summit station above St Anton, 2,805 m. The rose shows hours of wind from each direction; the darker part is wind strong enough to move snow (15 km/h and up).</p>
+      <div class="sw-windgrid">
+        <div class="sw-rose" data-draw="wind-rose" data-source="wind_rose"></div>
+        <div>
+          <p class="sw-wind-sum" data-draw="wind-sum" data-source="wind_summary">—</p>
+          <dl class="sw-tile-dl sw-wind-dl">
+            <dt>Snow-moving wind</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="transport_hours" data-where="zone=Arlberg">—</span> h</dd>
+            <dt>Strong (30 km/h and up)</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="strong_hours" data-where="zone=Arlberg">—</span> h</dd>
+            <dt>Strongest gust</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="max_gust_kmh" data-where="zone=Arlberg">—</span> km/h</dd>
+            <dt>Prevailing loading wind</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="from_dir" data-where="zone=Arlberg">—</span></dd>
+            <dt>Slopes it loads</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="loaded_aspects" data-where="zone=Arlberg">—</span></dd>
+            <dt>Temperature, low / high</dt><dd><span data-draw="cell" data-source="latest_obs" data-field="temp_min_c" data-where="station=Valluga">—</span> / <span data-draw="cell" data-source="latest_obs" data-field="temp_max_c" data-where="station=Valluga">—</span> °C</dd>
+            <dt>On</dt><dd><span data-draw="cell" data-source="latest_obs" data-field="date" data-where="station=Valluga">—</span></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="sw-card sw-wide" id="arlberg-windcard-2" data-zone="Arlberg · Gampberg">
+      <h2 class="sw-h">Wind, last 72 hours · Gampberg</h2>
+      <p class="sw-note">At the station on the Gampberg above Warth and Lech, 2,401 m. The rose shows hours of wind from each direction; the darker part is wind strong enough to move snow (15 km/h and up).</p>
+      <div class="sw-windgrid">
+        <div class="sw-rose" data-draw="wind-rose" data-source="wind_rose"></div>
+        <div>
+          <p class="sw-wind-sum" data-draw="wind-sum" data-source="wind_summary">—</p>
+          <dl class="sw-tile-dl sw-wind-dl">
+            <dt>Snow-moving wind</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="transport_hours" data-where="zone=Arlberg · Gampberg">—</span> h</dd>
+            <dt>Strong (30 km/h and up)</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="strong_hours" data-where="zone=Arlberg · Gampberg">—</span> h</dd>
+            <dt>Strongest gust</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="max_gust_kmh" data-where="zone=Arlberg · Gampberg">—</span> km/h</dd>
+            <dt>Prevailing loading wind</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="from_dir" data-where="zone=Arlberg · Gampberg">—</span></dd>
+            <dt>Slopes it loads</dt><dd><span data-draw="cell" data-source="wind_summary" data-field="loaded_aspects" data-where="zone=Arlberg · Gampberg">—</span></dd>
+            <dt>Temperature, low / high</dt><dd><span data-draw="cell" data-source="latest_obs" data-field="temp_min_c" data-where="station=Gampberg">—</span> / <span data-draw="cell" data-source="latest_obs" data-field="temp_max_c" data-where="station=Gampberg">—</span> °C</dd>
+            <dt>On</dt><dd><span data-draw="cell" data-source="latest_obs" data-field="date" data-where="station=Gampberg">—</span></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="sw-card sw-wide" id="arlberg-depth">
+      <h2 class="sw-h">Snow depth this season</h2>
+      <p class="sw-note">Daily median snow height at each station since 1 October, in cm. Wind-scoured ridge sensors can read low.</p>
+      <div class="sw-chart dash-skeleton" data-draw="depth" data-source="stations_daily"></div>
+    </div>
+
+    <div class="sw-grid">
+      <div class="sw-card" id="arlberg-temp" data-temp="Ulmer Hütte">
+        <h2 class="sw-h">Temperature, daily low to high · Ulmer Hütte</h2>
+        <p class="sw-note">Avalanche service station at the Ulmer Hütte above St Christoph, 2,205 m. The dashed line is 0 °C.</p>
+        <div class="sw-chart dash-skeleton" data-draw="temp" data-source="stations_daily"></div>
+      </div>
+      <div class="sw-card" id="arlberg-temp-2" data-temp="Zürs Hexenboden">
+        <h2 class="sw-h">Temperature, daily low to high · Zürs Hexenboden</h2>
+        <p class="sw-note">Avalanche service station at Hexenboden above Zürs, 1,920 m. The dashed line is 0 °C.</p>
+        <div class="sw-chart dash-skeleton" data-draw="temp" data-source="stations_daily"></div>
+      </div>
+      <div class="sw-card" id="arlberg-wind" data-wind="Valluga" data-wfield="gust_max_kmh">
+        <h2 class="sw-h">Strongest wind gust each day</h2>
+        <p class="sw-note">Gusts at the Valluga summit station above St Anton, 2,805 m; the strongest hourly gust each day. In km/h.</p>
+        <div class="sw-chart dash-skeleton" data-draw="wind" data-source="stations_daily"></div>
+      </div>
+    </div>
+
+
+    <div class="sw-card sw-wide" id="arlberg-past">
+      <h2 class="sw-h">The last 7 days</h2>
+      <p class="sw-note" data-draw="past-intro" data-source="past_week">What has built the snowpack this week: new snow, rain, wind and temperature, from the weather model's record at one point in the area, plus what the stations measured.</p>
+      <ul class="sw-past-ev" data-draw="past-events" data-source="past_week"></ul>
+      <div class="sw-tablebox">
+        <table class="sw-table sw-past-table">
+          <thead><tr><th>Day</th><th class="sw-num">Snow (cm)</th><th class="sw-num">Rain (mm)</th><th class="sw-num">Low / high (°C)</th><th class="sw-num sw-hide-narrow">Freezing level (m)</th><th class="sw-num">Wind / gusts (km/h)</th></tr></thead>
+          <tbody data-draw="past-rows" data-source="past_week"></tbody>
+        </table>
+      </div>
+      <p class="sw-note">Model history (Open-Meteo), so it smooths local extremes: the alpine often got more snow and stronger wind than shown. “Low” is the overnight low before that day. Read alongside the bulletin's snowpack notes.</p>
+    </div>
+
+    <div class="sw-card sw-wide" id="arlberg-mtn">
+      <h2 class="sw-h">Next 7 days by elevation</h2>
+      <details class="sw-how"><summary>How this works</summary><p class="sw-note">Germany's ICON weather model (DWD) for the Arlberg pass and the Valluga: the 2 km ICON-D2 for about the first two days, then the 7 km ICON-EU and the 13 km global run, so detail drops after day 2. Temperatures and the freezing level come from the model's air temperatures at heights over the Arlberg pass and the Valluga, so they show inversions. Rain or snow is split by the temperature at each band (all snow at 0 °C or colder, all rain from +2 °C), at about 1 cm of snow per mm of water. Precipitation is the model's for the Arlberg pass and the Valluga; the alpine often gets more, and wind redistributes it. Times in Central European time.</p></details>
+      <div class="sw-kpis" data-draw="mtn-kpis" data-source="mountain_forecast">
+        <div><div class="sw-kpi"><span data-k="alp">—</span><span class="sw-unit"> cm</span></div><div class="sw-tile-lab">snow, alpine 2,600 m</div></div>
+        <div><div class="sw-kpi"><span data-k="tl">—</span><span class="sw-unit"> cm</span></div><div class="sw-tile-lab">snow, treeline 2,000 m</div></div>
+        <div><div class="sw-kpi"><span data-k="fl">—</span><span class="sw-unit"> m</span></div><div class="sw-tile-lab">highest freezing level</div></div>
+        <div><div class="sw-kpi"><span data-k="wind">—</span><span class="sw-unit"> km/h</span></div><div class="sw-tile-lab">strongest ridge wind</div></div>
+      </div>
+      <h3 class="sw-h3">Next 72 hours</h3>
+      <details class="sw-how"><summary>How this works</summary><p class="sw-note">The line is the freezing level; dashed lines mark the three elevation bands. Bars are precipitation per hour, blue where it falls as snow at treeline and orange where it falls as rain. Along the top: the model's ridge-top wind at about 2,700 m, every 6 hours, with arrows showing where it blows to.</p></details>
+      <div class="sw-chart sw-chart-mtn dash-skeleton" data-draw="mtn-hours" data-source="mountain_forecast" data-bands="1500,2000,2600" data-tz="Central European"></div>
+      <h3 class="sw-h3">Day by day</h3>
+      <div class="sw-tablebox">
+        <table class="sw-table sw-mtn-table" data-source="mountain_forecast" data-row-key="time">
+          <thead><tr>
+            <th>Day</th>
+            <th>Alpine 2,600 m</th>
+            <th>Treeline 2,000 m</th>
+            <th>Below treeline 1,500 m</th>
+            <th class="sw-num sw-hide-narrow">Freezing level (m)</th>
+            <th>Ridge wind (km/h)</th>
+            <th>Would load</th>
+          </tr></thead>
+          <tbody data-draw="mtn-rows"></tbody>
+        </table>
+      </div>
+      <details class="sw-how"><summary>How this works</summary><p class="sw-note">“Would load” is the slopes downwind of the ridge-top wind, on days with at least 3 hours of it at 20 km/h or more; it only matters where there's loose snow to move, and local terrain bends the wind. Model output, not a forecaster's forecast: read it alongside the bulletin.</p></details>
+    </div>
+
+    <div class="sw-card sw-wide" id="arlberg-history">
+      <h2 class="sw-h">Danger through the season</h2>
+      <p class="sw-note">Each square is one day's rating for that elevation band. This builds up day by day from the daily refresh.</p>
+      <div class="sw-chart sw-chart-strip dash-skeleton" data-draw="history" data-source="danger_history"></div>
+      <ul class="sw-legend">
+        <li><i class="sw-sw" style="background:var(--sw-d0)"></i>No rating yet</li>
+        <li><i class="sw-sw" style="background:var(--sw-d1)"></i>1 Low</li>
+        <li><i class="sw-sw" style="background:var(--sw-d2)"></i>2 Moderate</li>
+        <li><i class="sw-sw" style="background:var(--sw-d3)"></i>3 Considerable</li>
+        <li><i class="sw-sw" style="background:var(--sw-d4)"></i>4 High</li>
+        <li><i class="sw-sw" style="background:var(--sw-d5)"></i>5 Extreme / Very high</li>
+      </ul>
+    </div>
+  </section>
   <section class="sw-zone" id="rmnp" data-zone="Rocky Mountain NP" data-temp="Bear Lake" data-wind="Continental Divide above Bear Lake (model)" hidden>
     <p class="sw-sub">Rocky Mountain National Park, Front Range, Colorado · forecast by the Colorado Avalanche Information Center (CAIC)</p>
 
@@ -2619,7 +2830,7 @@ details.sw-how[open] > summary{display:none}
 <script>
 // the Norway and Aigüestortes maps (about 175 detail files) are on the website only for now: the dashboard leaves them out
 if (!window.swStandalone) {
-  for (const id of ['romsdal', 'jotunheimen', 'hemsedal', 'aiguestortes']) { document.getElementById(id)?.remove(); document.querySelector(`.sw-tab[data-tab="${id}"]`)?.remove(); }
+  for (const id of ['romsdal', 'jotunheimen', 'hemsedal', 'aiguestortes', 'arlberg']) { document.getElementById(id)?.remove(); document.querySelector(`.sw-tab[data-tab="${id}"]`)?.remove(); }
   document.querySelector('.sw-range[data-range="norway"]')?.remove();
   for (const x of document.querySelectorAll('.sw-sat-tog, .sw-sat-op-l')) x.remove(); // the dashboard page can't load outside images
 }

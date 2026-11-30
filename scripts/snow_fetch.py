@@ -763,14 +763,14 @@ def euregio(today):
 
 
 # stations: hourly snapshots of every Euregio station, archived by avalanche.report
-def ibk_snapshots(start_utc, end_utc):
+def ibk_snapshots(start_utc, end_utc, want=None):
     """{station shortName: {iso time: properties}} from hourly archives between start and end (UTC)."""
     from concurrent.futures import ThreadPoolExecutor
     hours, t = [], start_utc.replace(minute=0, second=0, microsecond=0)
     while t <= end_utc:
         hours.append(t)
         t += timedelta(hours=1)
-    want = {s[0] for s in IBK_STATIONS}
+    want = want or {s[0] for s in IBK_STATIONS}
 
     def one(h):
         url = f"{EAWS}/eaws_weather_stations/{h:%Y-%m-%d}/{h:%Y-%m-%d_%H}-00_linea.geojson.gz"
@@ -794,23 +794,26 @@ def ibk_snapshots(start_utc, end_utc):
     return out
 
 
-def ibk_stations(now, prev_rows):
-    tz = TZ[IBK]
-    prev = [r for r in prev_rows if r.get("zone") == IBK]
+def ibk_stations(now, prev_rows, zone=None, stations=None, wind_codes=None):
+    """Daily rows from the EAWS hourly station archive (Tirol, Vorarlberg and neighbours), and the last WIND_HOURS of wind.
+    With the defaults (Innsbruck) the wind is one list; with wind_codes it is {code: list}."""
+    zone, stations = zone or IBK, stations or IBK_STATIONS
+    tz = TZ[zone]
+    prev = [r for r in prev_rows if r.get("zone") == zone]
     last = max((r["date"] for r in prev), default=None)
     start_day = max(SEASON_START, date.fromisoformat(last) - timedelta(days=1)) if last else SEASON_START
     start_day = min(start_day, (now - timedelta(hours=80)).astimezone(tz).date())  # the wind needs the last 72 h too
     start = datetime.combine(start_day, datetime.min.time(), tz).astimezone(timezone.utc)
-    snaps = ibk_snapshots(start, now)
+    snaps = ibk_snapshots(start, now, {c for c, n, e in stations})
     rows = []
     k = lambda v, f=1.0, o=0.0: None if v is None else v * f + o
-    for code, name, elev in IBK_STATIONS:
+    for code, name, elev in stations:
         obs = []
         for t, p in snaps.get(code, {}).items():
             d = datetime.fromisoformat(t.replace("Z", "+00:00")).astimezone(tz).date()
             hs = p.get("HS")
             obs.append((d, None if hs is None else hs * 100, k(p.get("TA"), 1, -273.15), k(p.get("VW_MAX"), 3.6), None, k(p.get("VW"), 3.6)))
-        fresh = [r for r in daily_rows(IBK, name, elev, obs) if r["date"] >= start_day.isoformat()]
+        fresh = [r for r in daily_rows(zone, name, elev, obs) if r["date"] >= start_day.isoformat()]
         old = [r for r in prev if r["station"] == name and r["date"] < start_day.isoformat()]
         merged = sorted(old + fresh, key=lambda r: r["date"])
         pd_ = None
@@ -820,17 +823,22 @@ def ibk_stations(now, prev_rows):
                 r["depth_change_cm"] = "" if pd_ is None else dv - pd_
                 pd_ = dv
         rows += merged
-    wind = []
-    for t, p in sorted(snaps.get(IBK_WIND, {}).items()):
-        tt = datetime.fromisoformat(t.replace("Z", "+00:00"))
-        if tt >= now - timedelta(hours=WIND_HOURS) and p.get("VW") is not None and p.get("DW") is not None:
-            wind.append((p["VW"] * 3.6, p["DW"], k(p.get("VW_MAX"), 3.6)))
-    return rows, wind
+    def wind_of(code):
+        out = []
+        for t, p in sorted(snaps.get(code, {}).items()):
+            tt = datetime.fromisoformat(t.replace("Z", "+00:00"))
+            if tt >= now - timedelta(hours=WIND_HOURS) and p.get("VW") is not None and p.get("DW") is not None:
+                out.append((p["VW"] * 3.6, p["DW"], k(p.get("VW_MAX"), 3.6)))
+        return out
+    if wind_codes:
+        return rows, {c: wind_of(c) for c in wind_codes}
+    return rows, wind_of(IBK_WIND)
 
 
 # field reports: LAWIS incidents and the Euregio observation feed
-def ibk_reports(today):
-    lo0, la0, lo1, la1 = IBK_BOUNDS
+def ibk_reports(today, zone=None, bounds=None, home=None):
+    zone, home = zone or IBK, home or IBK_HOME
+    lo0, la0, lo1, la1 = bounds or IBK_BOUNDS
     near = lambda lat, lon: lat is not None and lon is not None and la0 - 0.1 <= lat <= la1 + 0.1 and lo0 - 0.1 <= lon <= lo1 + 0.1
     since = (today - timedelta(days=MIN_DAYS)).isoformat()
     rows = []
@@ -858,8 +866,8 @@ def ibk_reports(today):
         if inv.get("injured"): bits.append(f"{inv['injured']} injured")
         if inv.get("dead"): bits.append(f"{inv['dead']} killed")
         rows.append({
-            "zone": IBK, "id": f"lawis-{x['id']}", "date": d, "title": loc.get("name") or "Avalanche incident",
-            "lat": round(lat, 5), "lon": round(lon, 5), "dist_km": round(_hav(IBK_HOME, (lat, lon)), 1),
+            "zone": zone, "id": f"lawis-{x['id']}", "date": d, "title": loc.get("name") or "Avalanche incident",
+            "lat": round(lat, 5), "lon": round(lon, 5), "dist_km": round(_hav(home, (lat, lon)), 1),
             "kind": "incident" if caught else "avalanche", "avalanches": 1, "count_label": "1",
             "max_size": int(size.group(1)) if size else None,
             "triggers": {"künstliche Zusatzbelastung": "human", "spontan": "natural"}.get((av.get("release") or {}).get("text"), ""),
@@ -882,15 +890,15 @@ def ibk_reports(today):
         if o.get("stability") in ("poor", "very_poor"):
             signs.append(f"stability {o['stability'].replace('_', ' ')}")
         rows.append({
-            "zone": IBK, "id": f"obs-{o.get('$id')}", "date": d, "title": (o.get("locationName") or o.get("region") or "Observation").strip(),
-            "lat": round(lat, 5), "lon": round(lon, 5), "dist_km": round(_hav(IBK_HOME, (lat, lon)), 1),
+            "zone": zone, "id": f"obs-{o.get('$id')}", "date": d, "title": (o.get("locationName") or o.get("region") or "Observation").strip(),
+            "lat": round(lat, 5), "lon": round(lon, 5), "dist_km": round(_hav(home, (lat, lon)), 1),
             "kind": "avalanche" if av else "signs" if signs else "report", "avalanches": 1 if av else 0, "count_label": "1" if av else None,
             "max_size": None, "triggers": "", "aspects": o.get("aspect") or "", "elevations": "", "elev_m": o.get("elevation"),
             "types": "", "avalanche_date": d if av else None, "signs": ", ".join(signs), "caught": None,
             "comment": re.sub(r"\s+", " ", o.get("content") or "").strip()[:600], "url": o.get("$externalURL") or "https://avalanche.report/",
         })
     rows.sort(key=lambda r: r["date"], reverse=True)
-    return rows or [{"zone": IBK, "id": None, "date": today.isoformat()}]
+    return rows or [{"zone": zone, "id": None, "date": today.isoformat()}]
 
 
 # ---------- forecast new snow and freezing level on a coarse grid over each map (Open-Meteo) ----------
@@ -1706,6 +1714,77 @@ def past_week(stations, now):
     return days_rows, summary
 
 
+# ---------- Arlberg (Lawinenwarndienst Tirol and Vorarlberg, via the EAWS feed) ----------
+ARL = "Arlberg"
+TZ[ARL] = ZoneInfo("Europe/Vienna")
+ARL_BOUNDS = (9.98, 47.05, 10.40, 47.29)
+ARL_HOME = (47.1294, 10.2683)  # St Anton
+ARL_REGIONS = json.loads(r"""{"AT-08-02":{"name":"Allgäu Alps West","share":0.029,"rings":[[[10.204,47.337],[10.208,47.333],[10.199,47.326],[10.211,47.319],[10.217,47.31],[10.212,47.311],[10.209,47.304],[10.19,47.294],[10.18,47.296],[10.173,47.279],[10.174,47.27],[10.179,47.27],[10.175,47.264],[10.164,47.268],[10.135,47.27],[10.11,47.267],[10.095,47.258],[10.069,47.264],[10.06,47.278],[10.047,47.286],[10.046,47.292],[10.037,47.303],[9.981,47.322],[10.002,47.329],[10.01,47.34],[10.207,47.34],[10.204,47.337]]]},"AT-08-03-02":{"name":"Lechquellen Mountains","share":0.265,"rings":[[[9.9,47.235],[9.919,47.238],[9.918,47.251],[9.906,47.266],[9.905,47.281],[9.927,47.288],[9.941,47.296],[9.953,47.31],[9.976,47.324],[10.037,47.303],[10.046,47.292],[10.047,47.286],[10.06,47.278],[10.067,47.266],[10.089,47.258],[10.095,47.258],[10.11,47.267],[10.135,47.27],[10.164,47.268],[10.21,47.256],[10.183,47.249],[10.15,47.215],[10.137,47.206],[10.143,47.197],[10.16,47.181],[10.166,47.149],[10.16,47.137],[10.118,47.131],[10.04,47.129],[10.006,47.123],[9.989,47.123],[9.922,47.142],[9.9,47.143],[9.9,47.235]]]},"AT-08-04":{"name":"Verwall Mountains West","share":0.139,"rings":[[[9.922,47.142],[9.989,47.123],[10.186,47.138],[10.204,47.137],[10.209,47.132],[10.187,47.129],[10.187,47.12],[10.172,47.12],[10.163,47.114],[10.158,47.115],[10.134,47.082],[10.135,47.065],[10.151,47.062],[10.157,47.049],[10.145,47.034],[10.123,47.022],[10.131,47.013],[10.154,47.005],[10.158,47.0],[10.008,47.0],[9.987,47.016],[9.964,47.022],[9.949,47.036],[9.941,47.053],[9.931,47.063],[9.9,47.08],[9.9,47.143],[9.922,47.142]]]},"AT-08-03-01":{"name":"Lechtal Alps Vorarlberg","share":0.057,"rings":[[[10.211,47.248],[10.198,47.236],[10.208,47.232],[10.211,47.228],[10.214,47.206],[10.197,47.193],[10.204,47.176],[10.212,47.171],[10.207,47.162],[10.226,47.153],[10.215,47.144],[10.203,47.142],[10.204,47.137],[10.16,47.137],[10.166,47.149],[10.16,47.181],[10.143,47.197],[10.137,47.206],[10.15,47.215],[10.183,47.249],[10.206,47.256],[10.222,47.253],[10.22,47.248],[10.211,47.248]]]},"AT-07-01":{"name":"Allgäu Alps East","share":0.07,"rings":[[[10.479,47.296],[10.459,47.297],[10.437,47.284],[10.418,47.281],[10.411,47.274],[10.394,47.267],[10.36,47.258],[10.331,47.256],[10.314,47.246],[10.289,47.241],[10.276,47.242],[10.263,47.249],[10.236,47.245],[10.217,47.255],[10.175,47.264],[10.179,47.27],[10.202,47.277],[10.223,47.276],[10.233,47.271],[10.245,47.279],[10.26,47.282],[10.266,47.288],[10.282,47.288],[10.296,47.3],[10.303,47.3],[10.315,47.306],[10.33,47.305],[10.349,47.317],[10.346,47.321],[10.362,47.34],[10.48,47.34],[10.479,47.296]]]},"AT-07-10":{"name":"Verwall Mountains Central","share":0.134,"rings":[[[10.209,47.132],[10.224,47.108],[10.285,47.139],[10.341,47.146],[10.345,47.136],[10.338,47.107],[10.31,47.08],[10.298,47.077],[10.292,47.069],[10.289,47.054],[10.3,47.05],[10.316,47.029],[10.27,47.0],[10.158,47.0],[10.154,47.005],[10.131,47.013],[10.123,47.022],[10.145,47.034],[10.157,47.049],[10.151,47.062],[10.135,47.065],[10.134,47.078],[10.134,47.082],[10.158,47.115],[10.163,47.114],[10.172,47.12],[10.187,47.12],[10.187,47.129],[10.209,47.132]]]},"AT-07-07":{"name":"Lechtal Alps West","share":0.211,"rings":[[[10.223,47.25],[10.244,47.245],[10.263,47.249],[10.276,47.242],[10.289,47.241],[10.314,47.246],[10.331,47.256],[10.341,47.255],[10.37,47.26],[10.404,47.271],[10.405,47.266],[10.418,47.244],[10.443,47.235],[10.427,47.227],[10.414,47.213],[10.408,47.197],[10.402,47.191],[10.391,47.188],[10.38,47.175],[10.377,47.163],[10.38,47.151],[10.285,47.139],[10.224,47.108],[10.203,47.137],[10.203,47.142],[10.215,47.144],[10.226,47.153],[10.207,47.162],[10.212,47.171],[10.204,47.176],[10.197,47.193],[10.214,47.206],[10.211,47.228],[10.208,47.232],[10.198,47.236],[10.211,47.248],[10.223,47.25]]]},"AT-07-11":{"name":"Verwall Mountains East","share":0.071,"rings":[[[10.427,47.132],[10.457,47.127],[10.48,47.118],[10.48,47.094],[10.45,47.077],[10.402,47.069],[10.371,47.059],[10.339,47.044],[10.316,47.029],[10.3,47.05],[10.289,47.054],[10.292,47.069],[10.298,47.077],[10.31,47.08],[10.338,47.107],[10.345,47.136],[10.341,47.146],[10.368,47.151],[10.398,47.15],[10.413,47.144],[10.427,47.132]]]}}""")
+ARL_SERVICE = {"AT-07": ("Avalanche Warning Service Tirol", "https://avalanche.report/"),
+               "AT-08": ("Avalanche Warning Service Vorarlberg", "https://www.avalanche-warnings.eu/")}
+ARL_STATIONS = [("SAUL2", "Ulmer Hütte", 2205), ("SKAP2", "Kapall", 2098), ("ZURS1", "Zürs Hexenboden", 1920),
+                ("LECA1", "Lech", 1442), ("WART1", "Warth", 1478), ("VALL1", "Valluga", 2805), ("SAGA1", "Gampberg", 2401)]
+ARL_WIND = ("VALL1", "SAGA1")  # Valluga (main card), Gampberg on the Rendl side
+GRID[ARL] = (10.00, 47.06, 10.38, 47.28, 6, 4, "Europe/Vienna")
+MTN_BANDS[ARL] = (47.15, 10.20, "Europe/Vienna", [("btl", "Below treeline", 1500), ("tl", "Treeline", 2000), ("alp", "Alpine", 2600)])
+PAST_POINTS.append((ARL, 47.1550, 10.2150, 2400, "Valluga / St Anton"))
+MTN_MODEL[ARL] = {"model": "icon_seamless", "levels": (900, 850, 800, 750, 700, 650, 600), "ridge": 700, "label": _icon_label}
+
+
+def arl_bulletins(today):
+    """bulletin row, danger rows, problem rows and regional rows for the Arlberg map: Tirol and Vorarlberg micro-regions;
+    the card shows the highest-rated bulletin on the map (on a tie, the one covering more of it)."""
+    day = today.isoformat()
+    by_region, any_feed = {}, False
+    for feed in ("AT-07", "AT-08"):
+        st, raw = get_raw(f"{EAWS}/eaws_bulletins/{day}/{day}-{feed}.json")
+        for b in (json.loads(raw).get("bulletins") or [] if st == 200 and raw else []):
+            any_feed = True
+            for r in b.get("regions") or []:
+                if r["regionID"] in ARL_REGIONS:
+                    by_region[r["regionID"]] = b
+    regional = []
+    for rid, info in sorted(ARL_REGIONS.items(), key=lambda kv: -kv[1]["share"]):
+        b = by_region.get(rid)
+        who, url = ARL_SERVICE[rid[:5]]
+        bands = eu_bands(b) if b else []
+        ratings = [{"date": day, "band": k, "band_label": lab, "level": lvl, "rating": rt} for k, lab, lvl, rt in bands]
+        probs = [{k: p[k] for k in ("problem", "aspects", "elevations")} for p in (eu_problems(b) if b else [])]
+        regional.append({
+            "zone": ARL, "area_id": rid, "name": info["name"], "forecaster": who,
+            "issued": (b or {}).get("publicationTime", "")[:10], "valid_until": ((b or {}).get("validTime") or {}).get("endTime", "")[:10],
+            "max_level": max((x["level"] for x in ratings), default=0),
+            "today": ", ".join(f"{x['band_label'].lower()} {x['rating'].lower()}" for x in ratings),
+            "ratings": json.dumps(ratings), "problems": json.dumps(probs, ensure_ascii=False),
+            "highlights": clean(((b or {}).get("avalancheActivity") or {}).get("highlights"))[:600], "url": url,
+            "rings": json.dumps(info["rings"], separators=(",", ":")),
+        })
+    cover = {}
+    for rid, info in ARL_REGIONS.items():
+        b = by_region.get(rid)
+        if b:
+            c = cover.setdefault(b["bulletinID"], [b, 0.0, [], rid])
+            c[1] += info["share"]; c[2].append(info["name"])
+    if not cover:
+        bull = {"zone": ARL, "region": "Arlberg", "forecaster": "Avalanche Warning Services Tirol and Vorarlberg", "issued": "", "valid_until": "",
+                "headline": "No avalanche bulletin for the Arlberg today. Tirol and Vorarlberg publish daily through the winter; until then, check avalanche.report and avalanche-warnings.eu for early-season notes.",
+                "snowpack": "", "detail": "", "trend": "", "confidence": "", "language": "en", "url": "https://avalanche.report/"}
+        return bull, [], [], regional
+    b, _, names, rid = max(cover.values(), key=lambda v: (max((x[2] for x in eu_bands(v[0])), default=0), v[1]))
+    who, url = ARL_SERVICE[rid[:5]]
+    tend = (b.get("tendency") or [{}])[0]
+    bull = {"zone": ARL, "region": ", ".join(names[:3]) + (f" and {len(names) - 3} more" if len(names) > 3 else ""),
+            "forecaster": who, "issued": b.get("publicationTime", "")[:10], "valid_until": (b.get("validTime") or {}).get("endTime", "")[:10],
+            "headline": clean((b.get("avalancheActivity") or {}).get("highlights")), "snowpack": clean((b.get("snowpackStructure") or {}).get("comment")),
+            "detail": clean((b.get("avalancheActivity") or {}).get("comment")), "trend": clean(tend.get("highlights")), "confidence": "",
+            "language": "en", "url": url}
+    danger = [{"zone": ARL, "date": day, "band": k, "band_label": lab, "level": lvl, "rating": rt, "kind": "bulletin", "issued": bull["issued"]}
+              for k, lab, lvl, rt in eu_bands(b)]
+    probs = [{"zone": ARL, "problem": p["problem"] + (f" ({p['when']})" if p["when"] else ""), "likelihood": p["likelihood"],
+              "size": p["size"], "elevations": p["elevations"], "aspects": p["aspects"], "issued": bull["issued"]} for p in eu_problems(b)]
+    return bull, danger, probs, regional
+
+
 def write_csv(path, rows, fields):
     """Writes PATH as JSON rows (path ends .json); blanks become null, numbers stay numbers."""
     def val(v):
@@ -1760,6 +1839,12 @@ def main():
             stations += [r for r in prev_rows if r.get("zone") == AIG and r.get("station") == name]
     ibk_rows, ibk_wind = ibk_stations(now, prev_rows)
     stations += ibk_rows
+    try:
+        arl_rows, arl_wind = ibk_stations(now, prev_rows, ARL, ARL_STATIONS, ARL_WIND)
+    except (OSError, ValueError, KeyError) as e:
+        print("Arlberg stations unavailable:", e)
+        arl_rows, arl_wind = [r for r in prev_rows if r.get("zone") == ARL], {}
+    stations += arl_rows
     try:
         stations += rmnp_stations(now)
     except (OSError, ValueError, KeyError) as e:  # keep yesterday's Colorado rows if SNOTEL is down
@@ -1829,6 +1914,17 @@ def main():
                 wr += b
     except (OSError, ValueError, KeyError) as e:
         print("Andermatt wind unavailable:", e)
+    meta_arl = {c: (n, e) for c, n, e in ARL_STATIONS}
+    for i, c in enumerate(ARL_WIND):
+        if len(arl_wind.get(c, [])) < 36:
+            continue
+        key = ARL if i == 0 else f"{ARL} · {meta_arl[c][0]}"
+        a, b = wind_summary(key, now, stations, (arl_wind[c], *meta_arl[c]))
+        a["zone"] = key
+        for x in b:
+            x["zone"] = key
+        ws.append(a)
+        wr += b
     for i, st in enumerate(AIG_WIND):
         try:
             a, b = wind_summary(AIG if i == 0 else f"{AIG} · {st[2]}", now, stations, wind_obs(AIG, now, st))
@@ -1918,6 +2014,15 @@ def main():
             "headline": "The ICGC bulletin couldn't be fetched this morning; check bpa.icgc.cat.", "snowpack": "", "detail": "",
             "trend": "", "confidence": "", "language": "en", "url": "https://bpa.icgc.cat/"}
         gdanger, gprob, grf = [], [], []
+    try:
+        lb, ldanger, lprob, lrf = arl_bulletins(now.astimezone(TZ[ARL]).date())
+    except (OSError, ValueError, KeyError) as e:
+        print("Arlberg bulletins unavailable:", e)
+        lb = dict(prev_bull[ARL]) if ARL in prev_bull else {
+            "zone": ARL, "region": "Arlberg", "forecaster": "Avalanche Warning Services Tirol and Vorarlberg", "issued": "", "valid_until": "",
+            "headline": "The Tirol and Vorarlberg bulletins couldn't be fetched this morning; check avalanche.report and avalanche-warnings.eu.",
+            "snowpack": "", "detail": "", "trend": "", "confidence": "", "language": "en", "url": "https://avalanche.report/"}
+        ldanger, lprob, lrf = [], [], []
     nor = {}
     for zname in (ROM, JOT, HEM):
         try:
@@ -1929,11 +2034,11 @@ def main():
                 "zone": zname, "region": rname, "forecaster": "Varsom (NVE)", "issued": "",
                 "valid_until": "", "headline": "The Varsom bulletin couldn't be fetched this morning; check varsom.no.", "snowpack": "",
                 "detail": "", "trend": "", "confidence": "", "language": "en", "url": NOR_URL}, [], [], [])
-    rf = regional_forecasts() + sum((regional_forecasts(z, b) for z, b in KOOT_BOUNDS.items()), []) + irf + crf + xrf + arf + grf
+    rf = regional_forecasts() + sum((regional_forecasts(z, b) for z, b in KOOT_BOUNDS.items()), []) + irf + crf + xrf + arf + grf + lrf
     write_csv(f"{out}/regional_forecasts.json", rf, list(rf[0].keys()))
 
     today_bc = now.astimezone(TZ[ROGERS]).date()
-    reps = min_reports(today_bc) + sum((min_reports(today_bc, z, bb, home) for z, (bb, home) in KOOT_MIN.items()), []) + ibk_reports(today_ibk)
+    reps = min_reports(today_bc) + sum((min_reports(today_bc, z, bb, home) for z, (bb, home) in KOOT_MIN.items()), []) + ibk_reports(today_ibk) + ibk_reports(today_ibk, ARL, ARL_BOUNDS, ARL_HOME)
     write_csv(f"{out}/avalanche_reports.json", reps, ["zone", "id", "date", "title", "lat", "lon", "dist_km", "kind", "avalanches", "count_label",
               "max_size", "triggers", "aspects", "elevations", "elev_m", "types", "avalanche_date", "signs", "caught", "comment", "url"])
 
@@ -1947,7 +2052,7 @@ def main():
     koot = {z: avcan_bulletin(z, *pt) for z, pt in KOOT_POINT.items()}  # the forecast covering each map's home point
     sb, sdanger, sprob = koot[ROSS]
     kdanger = [r for z in (WW, KP) for r in koot[z][1]]
-    for r in rdanger + sdanger + kdanger + idanger + cdanger + xdanger + adanger + gdanger + sum((v[3] for v in nor.values()), []):
+    for r in rdanger + sdanger + kdanger + idanger + cdanger + xdanger + adanger + gdanger + ldanger + sum((v[3] for v in nor.values()), []):
         hist[(r["zone"], r["date"], r["band"])] = r
     vb = None
     for attempt in range(3):  # the ICGC server sometimes drops connections for a while; give it a few minutes
@@ -1981,10 +2086,10 @@ def main():
     fields = ["zone", "date", "band", "band_label", "level", "rating", "kind", "issued"]
     write_csv(f"{out}/danger_history.json", sorted(hist.values(), key=lambda r: (r["zone"], r["date"], r["band"])), fields)
 
-    write_csv(f"{out}/bulletins.json", [rb, vb, ib, sb, koot[WW][0], koot[KP][0], cb, xb, ab, gb] + [nor[z][0] for z in (ROM, JOT, HEM)], list(rb.keys()))
-    probs = rprob + vprob + iprob + sprob + koot[WW][2] + koot[KP][2] + cprob + xprob + aprob + gprob + sum((nor[z][2] for z in (ROM, JOT, HEM)), [])
+    write_csv(f"{out}/bulletins.json", [rb, vb, ib, sb, koot[WW][0], koot[KP][0], cb, xb, ab, gb, lb] + [nor[z][0] for z in (ROM, JOT, HEM)], list(rb.keys()))
+    probs = rprob + vprob + iprob + sprob + koot[WW][2] + koot[KP][2] + cprob + xprob + aprob + gprob + lprob + sum((nor[z][2] for z in (ROM, JOT, HEM)), [])
     for zname, issued in ((ROGERS, rb["issued"]), (VALLTER, vb["issued"]), (IBK, ib["issued"]), (ROSS, sb["issued"]), (WW, koot[WW][0]["issued"]),
-                          (KP, koot[KP][0]["issued"]), (RMNP, cb["issued"]), (CHX, xb["issued"]), (AND, ab["issued"]), (AIG, gb["issued"])) + tuple((z, nor[z][0]["issued"]) for z in (ROM, JOT, HEM)):
+                          (KP, koot[KP][0]["issued"]), (RMNP, cb["issued"]), (CHX, xb["issued"]), (AND, ab["issued"]), (AIG, gb["issued"]), (ARL, lb["issued"])) + tuple((z, nor[z][0]["issued"]) for z in (ROM, JOT, HEM)):
         if not any(p["zone"] == zname for p in probs):  # one blank row keeps each zone (and the file) readable
             probs.append({"zone": zname, "problem": None, "issued": issued})
     write_csv(f"{out}/problems.json", probs,
@@ -2005,6 +2110,8 @@ def main():
          outlook(AND, 46.6440, 8.6050, 2200, "Europe/Zurich", "Gütsch / Nätschen (Andermatt)") + \
          outlook(AND, 46.5590, 8.5640, 2100, "Europe/Zurich", "Gotthard Pass") + \
          outlook(AIG, 42.4700, 0.8700, 2300, "Europe/Madrid", "Boí Taüll / Vall de Boí") + \
+         outlook(ARL, 47.1550, 10.2150, 2400, "Europe/Vienna", "Valluga / St Anton") + \
+         outlook(ARL, 47.2000, 10.1300, 2100, "Europe/Vienna", "Lech / Zürs") + \
          outlook(AIG, 42.5800, 0.9800, 2300, "Europe/Madrid", "Sant Maurici / Amitges") + \
          outlook(ROM, 62.4930, 7.8000, 1200, "Europe/Oslo", "Romsdalshornet / Venjetindane") + \
          outlook(ROM, 62.4730, 7.6400, 900, "Europe/Oslo", "Kongen / Innfjorden") + \
