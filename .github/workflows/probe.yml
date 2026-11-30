@@ -7,4 +7,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install rasterio numpy && python3 scripts/probe_img.py
+      - run: python3 scripts/probe.py

@@ -15,11 +15,13 @@ s = base64.b64encode(b.getvalue()).decode()
 for i in range(0, len(s), 8000):
     print("B64:" + s[i:i + 8000])
 import json as _j
-for f in ("stations_daily", "wind_summary"):
-    for r in _j.load(open(f"out/{f}.json")):
-        if str(r.get("zone", "")).split(" · ")[0] in ("Romsdal", "Jotunheimen", "Hemsedal") and (f == "wind_summary" or r["date"] >= "2026-11-09"):
-            print("ROW", f, _j.dumps(r, ensure_ascii=False))
-import json as _j2
-for r in _j2.load(open("out/past_week.json")):
-    if r["kind"] == "summary":
-        print("PW", _j2.dumps(r, ensure_ascii=False)[:700])
+for f in ("stations_daily", "wind_summary", "danger_now", "regional", "problems", "outlook", "mountain_forecast", "past_week", "avalanche_reports", "bulletins"):
+    try:
+        rows = _j.load(open(f"out/{f}.json"))
+    except Exception as e:
+        print("MISS", f, e); continue
+    sel = [r for r in rows if str(r.get("zone", "")).startswith("Arlberg")]
+    if f == "stations_daily": sel = [r for r in sel if r["date"] >= "2026-11-28"]
+    print("CNT", f, len(sel))
+    for r in sel[:12]:
+        print("ROW", f, _j.dumps(r, ensure_ascii=False)[:400])
