@@ -841,6 +841,27 @@ def ibk_stations(now, prev_rows, zone=None, stations=None, wind_codes=None):
     return rows, wind_of(IBK_WIND)
 
 
+_REP_CACHE = {}
+
+
+def _get_or_err(url):
+    """get_raw, but a failure is kept as a result (so a dead link isn't retried for the second map) and re-raised by the caller."""
+    try:
+        return get_raw(url)
+    except OSError as e:
+        return _Failed(e)
+
+
+class _Failed(tuple):
+    def __new__(cls, e):
+        t = super().__new__(cls, (0, b""))
+        t.err = e
+        return t
+
+    def __iter__(self):
+        raise self.err
+
+
 # field reports: LAWIS incidents and the Euregio observation feed
 def ibk_reports(today, zone=None, bounds=None, home=None):
     zone, home = zone or IBK, home or IBK_HOME
@@ -848,14 +869,18 @@ def ibk_reports(today, zone=None, bounds=None, home=None):
     near = lambda lat, lon: lat is not None and lon is not None and la0 - 0.1 <= lat <= la1 + 0.1 and lo0 - 0.1 <= lon <= lo1 + 0.1
     since = (today - timedelta(days=MIN_DAYS)).isoformat()
     rows = []
+    get = lambda url: _REP_CACHE[url] if url in _REP_CACHE else _REP_CACHE.setdefault(url, _get_or_err(url))  # Innsbruck and the Arlberg share these
     try:
-        st, raw = get_raw(f"{EAWS}/lawis.at/incident/?sort=time&order=desc")
+        st, raw = get(f"{EAWS}/lawis.at/incident/?sort=time&order=desc")
         ids = re.findall(r'href="\./(\d+)\.json"', raw.decode("utf-8", "replace"))[:80] if st == 200 else []
     except OSError:
         ids = []
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as ex:  # fetched in parallel; one at a time they took minutes from GitHub
+        list(ex.map(lambda i: get(f"{EAWS}/lawis.at/incident/{i}.json"), [i for i in ids if f"{EAWS}/lawis.at/incident/{i}.json" not in _REP_CACHE]))
     for i in ids:
         try:
-            st, raw = get_raw(f"{EAWS}/lawis.at/incident/{i}.json")
+            st, raw = get(f"{EAWS}/lawis.at/incident/{i}.json")
             x = json.loads(raw) if st == 200 else None
         except (OSError, ValueError):
             x = None
@@ -883,7 +908,7 @@ def ibk_reports(today, zone=None, bounds=None, home=None):
             "comment": re.sub(r"\s+", " ", x.get("comments") or "").strip()[:600], "url": "https://lawis.at/incident/",
         })
     try:
-        st, raw = get_raw(f"{EAWS}/snobs.json")
+        st, raw = get(f"{EAWS}/snobs.json")
         obs = json.loads(raw) if st == 200 else []
     except (OSError, ValueError):
         obs = []
