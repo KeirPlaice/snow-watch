@@ -112,7 +112,7 @@ def main():
                 # index.json and the runtime puts the row back together
                 row = json.load(open(os.path.join(src, f), encoding="utf-8"))[0]
                 out_bin = os.path.join(dd, ident + ".bin")
-                open(out_bin, "wb").write(base64.b64decode(row.pop("elev_dm_b64")))
+                open(out_bin, "wb").write(base64.b64decode(row.pop("elev_d2_b64") if row.get("enc") == "d2" else row.pop("elev_dm_b64")))
                 blocks[ident] = row
                 files[ident] = h(out_bin)
                 continue

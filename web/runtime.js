@@ -47,7 +47,7 @@
         ? fetch(`data/${id}.bin?v=${v}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((buf) => {
             const u8 = new Uint8Array(buf); let s = '';
             for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
-            return [{ ...meta, elev_dm_b64: btoa(s) }];
+            return [{ ...meta, [meta.enc === 'd2' ? 'elev_d2_b64' : 'elev_dm_b64']: btoa(s) }];
           })
         : fetch(`data/${id}.json?v=${v}`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
       return get.then((j) => {
