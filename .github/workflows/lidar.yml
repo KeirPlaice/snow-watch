@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install packages
-        run: pip install rasterio numpy
+        run: pip install rasterio numpy affine
       - name: Find, fetch and resample
         run: python3 scripts/fetch_lidar.py ${{ github.event.inputs.area }} out
       - name: Push to the lidar-data branch

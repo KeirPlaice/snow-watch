@@ -9,7 +9,9 @@ Prints every resource it finds, so a failed run still shows where the files are.
 """
 import json, os, sys, urllib.request, zipfile
 
-AREAS = {"innsbruck": {"bbox": (10.93, 46.91, 11.77, 47.38), "query": "Gelände Tirol",
+AREAS = {"arlberg": {"bbox": (9.95, 47.03, 10.43, 47.31), "bev": ["N2650000E4300000", "N2650000E4350000"],
+                     "grid": {"crs": "EPSG:32632", "x0": 574440.0, "y0": 5237850.0, "width": 1046, "height": 871, "f": 6, "cell": 5.0}},
+         "innsbruck": {"bbox": (10.93, 46.91, 11.77, 47.38), "query": "Gelände Tirol",
                        # the slope map's 5 m grid (UTM 32N, one-cell margin): x0, y0 of the 90 m overview, its size, and the fine cell
                        "grid": {"crs": "EPSG:32632", "x0": 648450.0, "y0": 5247000.0, "width": 657, "height": 510, "f": 18, "cell": 5.0}}}
 UA = {"User-Agent": "snow-watch-terrain/1.0"}
@@ -29,10 +31,48 @@ def get(url, path=None, timeout=600):
     return path
 
 
+def bev(area, cfg, out):
+    """BEV ALS DTM Austria (1 m, CC BY 4.0): 50 km tiles in EPSG:3035 with internal overviews; read the 4 m overview over
+    the map through HTTP range requests and average it onto the map's 5 m grid."""
+    import gzip
+    import numpy as np, rasterio
+    from affine import Affine
+    from rasterio.warp import reproject, Resampling, transform_bounds
+    from rasterio.windows import from_bounds
+    g = cfg["grid"]
+    H2, W2 = g["height"] * g["f"] + 2, g["width"] * g["f"] + 2
+    dst_tr = Affine(g["cell"], 0, g["x0"] - g["cell"], 0, -g["cell"], g["y0"] + g["cell"])
+    dem = np.full((H2, W2), np.nan, "float32")
+    for t in cfg["bev"]:
+        url = f"/vsicurl/https://data.bev.gv.at/download/ALS/DTM/20240915/ALS_DTM_CRS3035RES50000m{t}.tif"
+        with rasterio.open(url, overview_level=1) as d:  # overview 1 = 4 m
+            b = transform_bounds("EPSG:4326", d.crs, *cfg["bbox"])
+            win = from_bounds(*b, d.transform).intersection(rasterio.windows.Window(0, 0, d.width, d.height)).round_offsets().round_lengths()
+            a = d.read(1, window=win).astype("float32")
+            a[a <= -9000] = np.nan
+            print("tile", t, "window", win, "read", a.shape, "valid", round(float(np.isfinite(a).mean()), 3), flush=True)
+            part = np.full((H2, W2), np.nan, "float32")
+            reproject(a, part, src_transform=d.window_transform(win), src_crs=d.crs, src_nodata=np.nan,
+                      dst_transform=dst_tr, dst_crs=g["crs"], dst_nodata=np.nan, resampling=Resampling.average)
+            dem = np.where(np.isnan(dem), part, dem)
+    dm = np.where(np.isfinite(dem) & (dem > 0), np.round(dem * 10), 0).astype("<u2")
+    print("grid", dm.shape, "covered", round(float((dm > 0).mean()), 3), flush=True)
+    rows = 1000
+    os.makedirs(os.path.join(out, "grid"), exist_ok=True)
+    for k, r0 in enumerate(range(0, H2, rows)):
+        with gzip.open(os.path.join(out, "grid", f"{area}_dm_{k:02d}.u2.gz"), "wb", 6) as f:
+            f.write(dm[r0:r0 + rows].tobytes())
+    json.dump({"shape": [H2, W2], "rows_per_part": rows, "dtype": "<u2", "unit": "dm", "nodata": 0, **g},
+              open(os.path.join(out, "grid", f"{area}_grid.json"), "w"))
+
+
 def main():
     area, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     cfg = AREAS[area]
+    if cfg.get("bev"):
+        bev(area, cfg, out)
+        return
     q = urllib.parse.quote(cfg["query"])
     cands = []
     # data.gv.at has run both a CKAN catalogue and a piveau hub; try each
