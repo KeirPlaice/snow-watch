@@ -7,7 +7,10 @@ for f, flag in (("danger_history", "--prev-danger"), ("stations_daily", "--prev-
         args += [flag, f"prev/{f}.json"]
     except Exception as e:
         print("no prev", f, e)
-subprocess.run(["python3", "scripts/snow_fetch.py", "out"] + args, check=True)
+import time as _t; _t0 = _t.time()
+code = "import faulthandler, sys, runpy; faulthandler.dump_traceback_later(420, repeat=True); sys.argv = ['scripts/snow_fetch.py', 'out'] + sys.argv[1:]; runpy.run_path('scripts/snow_fetch.py', run_name='__main__')"
+subprocess.run(["timeout", "1500", "python3", "-u", "-c", code] + args, check=True)
+print("ELAPSED", round(_t.time() - _t0))
 b = io.BytesIO()
 with tarfile.open(fileobj=b, mode="w:gz") as t:
     t.add("out")
