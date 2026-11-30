@@ -763,6 +763,9 @@ def euregio(today):
 
 
 # stations: hourly snapshots of every Euregio station, archived by avalanche.report
+_SNAP_CACHE = {}
+
+
 def ibk_snapshots(start_utc, end_utc, want=None):
     """{station shortName: {iso time: properties}} from hourly archives between start and end (UTC)."""
     from concurrent.futures import ThreadPoolExecutor
@@ -774,6 +777,8 @@ def ibk_snapshots(start_utc, end_utc, want=None):
 
     def one(h):
         url = f"{EAWS}/eaws_weather_stations/{h:%Y-%m-%d}/{h:%Y-%m-%d_%H}-00_linea.geojson.gz"
+        if url in _SNAP_CACHE:  # Innsbruck and the Arlberg read the same hourly files
+            return [p for p in _SNAP_CACHE[url] if p.get("shortName") in want]
         try:
             st, raw = get_raw(url)
         except OSError:
@@ -782,7 +787,8 @@ def ibk_snapshots(start_utc, end_utc, want=None):
             return []
         import gzip
         feats = json.loads(gzip.decompress(raw))["features"]
-        return [f["properties"] for f in feats if f["properties"].get("shortName") in want and f["properties"].get("date")]
+        _SNAP_CACHE[url] = [f["properties"] for f in feats if f["properties"].get("date")]
+        return [p for p in _SNAP_CACHE[url] if p.get("shortName") in want]
 
     out = {}
     with ThreadPoolExecutor(12) as ex:
@@ -1840,7 +1846,10 @@ def main():
     ibk_rows, ibk_wind = ibk_stations(now, prev_rows)
     stations += ibk_rows
     try:
-        arl_rows, arl_wind = ibk_stations(now, prev_rows, ARL, ARL_STATIONS, ARL_WIND)
+        arl_prev = prev_rows
+        if not any(r.get("zone") == ARL for r in prev_rows):  # first run: the season so far, fetched once off GitHub (the archive is slow from there)
+            arl_prev = prev_rows + json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_arlberg_stations.json")))
+        arl_rows, arl_wind = ibk_stations(now, arl_prev, ARL, ARL_STATIONS, ARL_WIND)
     except (OSError, ValueError, KeyError) as e:
         print("Arlberg stations unavailable:", e)
         arl_rows, arl_wind = [r for r in prev_rows if r.get("zone") == ARL], {}
