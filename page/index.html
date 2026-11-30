@@ -2828,10 +2828,7 @@ details.sw-how[open] > summary{display:none}
 <script src="app.js"></script>
 
 <script>
-// the Norway and Aigüestortes maps (about 175 detail files) are on the website only for now: the dashboard leaves them out
 if (!window.swStandalone) {
-  for (const id of ['romsdal', 'jotunheimen', 'hemsedal', 'aiguestortes', 'arlberg']) { document.getElementById(id)?.remove(); document.querySelector(`.sw-tab[data-tab="${id}"]`)?.remove(); }
-  document.querySelector('.sw-range[data-range="norway"]')?.remove();
   for (const x of document.querySelectorAll('.sw-sat-tog, .sw-sat-op-l')) x.remove(); // the dashboard page can't load outside images
 }
 const swStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
