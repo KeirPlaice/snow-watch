@@ -2129,6 +2129,15 @@ def main():
     write_csv(f"{out}/problems.json", probs,
               ["zone", "problem", "likelihood", "size", "elevations", "aspects", "issued"])
 
+    # the model forecasts change every few hours: between those runs, keep the last ones (fewer Open-Meteo calls)
+    reuse = sys.argv[sys.argv.index("--reuse-forecasts") + 1] if "--reuse-forecasts" in sys.argv else None
+    keep = ("outlook", "mountain_forecast", "past_week", "snow_grid")
+    if reuse and all(os.path.exists(f"{reuse}/{k}.json") for k in keep):
+        import shutil
+        for k in keep:
+            shutil.copy(f"{reuse}/{k}.json", f"{out}/{k}.json")
+        print("ok", len(stations), "station-days,", len(hist), "danger rows,", len(probs), "problems; forecasts kept from the last run")
+        return
     ol = outlook(ROGERS, 51.30, -117.52, 1900, "America/Vancouver", "Rogers Pass") + \
          outlook(VALLTER, 42.42, 2.25, 2400, "Europe/Madrid", "Vallter") + \
          outlook(VALLTER, 42.385, 2.135, 2400, "Europe/Madrid", "Núria / Puigmal") + \

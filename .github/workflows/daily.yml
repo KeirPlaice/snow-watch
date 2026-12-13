@@ -1,8 +1,8 @@
-name: Daily refresh and deploy
+name: Hourly refresh and deploy
 
 on:
   schedule:
-    - cron: '31 5 * * *'   # 06:31 in Girona in winter (05:31 UTC), every day
+    - cron: '1 * * * *'    # every hour at :01 (GitHub can start scheduled runs late); forecasts refresh every third hour
   workflow_dispatch:         # "Run workflow" button for a refresh on demand
   push:
     branches: [main]
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
 
@@ -40,7 +40,14 @@ jobs:
           for f in danger_history stations_daily bulletins; do
             curl -fsSL "${{ steps.pages.outputs.base_url }}/data/$f.json" -o "prev/$f.json" || rm -f "prev/$f.json"
           done
-          ls -l prev
+          # the model forecasts refresh at 00, 03, 06 … UTC and on manual runs; other hours keep the last run's
+          if [ "${{ github.event_name }}" = "schedule" ] && [ $(( 10#$(date -u +%H) % 3 )) -ne 0 ]; then
+            mkdir -p prevfc
+            for f in outlook mountain_forecast past_week snow_grid; do
+              curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/$f.json" -o "prevfc/$f.json" || rm -f "prevfc/$f.json"
+            done
+          fi
+          ls -l prev prevfc 2>/dev/null || true
 
       - name: Fetch today's data
         env:
@@ -50,6 +57,7 @@ jobs:
           [ -f prev/danger_history.json ] && args="$args --prev-danger prev/danger_history.json"
           [ -f prev/stations_daily.json ] && args="$args --prev-stations prev/stations_daily.json"
           [ -f prev/bulletins.json ] && args="$args --prev-bulletins prev/bulletins.json"
+          [ -d prevfc ] && args="$args --reuse-forecasts prevfc"
           mkdir -p daily
           python3 scripts/snow_fetch.py daily $args || { echo "retrying in a minute"; sleep 60; python3 scripts/snow_fetch.py daily $args; }
 
