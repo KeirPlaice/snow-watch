@@ -1,9 +1,13 @@
 name: Hourly refresh and deploy
 
 on:
-  schedule:
-    - cron: '1 * * * *'    # every hour at :01 (GitHub can start scheduled runs late); forecasts refresh every third hour
-  workflow_dispatch:         # "Run workflow" button for a refresh on demand
+  # started every hour at :01 by cron-job.org (GitHub's own schedule skipped most hours)
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Refresh the forecasts too, whatever the hour'
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -40,8 +44,8 @@ jobs:
           for f in danger_history stations_daily bulletins; do
             curl -fsSL "${{ steps.pages.outputs.base_url }}/data/$f.json" -o "prev/$f.json" || rm -f "prev/$f.json"
           done
-          # the model forecasts refresh at 00, 03, 06 … UTC and on manual runs; other hours keep the last run's
-          if [ "${{ github.event_name }}" = "schedule" ] && [ $(( 10#$(date -u +%H) % 3 )) -ne 0 ]; then
+          # the model forecasts refresh at 00, 03, 06 … UTC, on pushes and on runs with "full" ticked; other hours keep the last run's
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.full }}" != "true" ] && [ $(( 10#$(date -u +%H) % 3 )) -ne 0 ]; then
             mkdir -p prevfc
             for f in outlook mountain_forecast past_week snow_grid; do
               curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/$f.json" -o "prevfc/$f.json" || rm -f "prevfc/$f.json"
