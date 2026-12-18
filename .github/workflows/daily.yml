@@ -63,8 +63,21 @@ jobs:
           [ -f prev/bulletins.json ] && args="$args --prev-bulletins prev/bulletins.json"
           [ -d prevfc ] && args="$args --reuse-forecasts prevfc"
           mkdir -p daily
-          # a source can hang without erroring, so each attempt is cut off rather than left to run into the job limit
-          timeout 15m python3 scripts/snow_fetch.py daily $args || { echo "retrying in a minute"; sleep 60; timeout 15m python3 scripts/snow_fetch.py daily $args; }
+          # a source can hang without erroring, so each attempt is cut off after 12 minutes; the cut-off (SIGABRT)
+          # makes Python print where every thread was stuck, so the log names the source
+          run() { timeout -s ABRT 12m python3 -X faulthandler scripts/snow_fetch.py daily "$@"; }
+          if ! run $args; then
+            echo "retrying in a minute, keeping the last forecasts"
+            sleep 60
+            if [ ! -d prevfc ]; then
+              mkdir -p prevfc
+              for f in outlook mountain_forecast past_week snow_grid; do
+                curl -fsSL "https://raw.githubusercontent.com/${{ github.repository }}/data/$f.json" -o "prevfc/$f.json" || rm -f "prevfc/$f.json"
+              done
+              args="$args --reuse-forecasts prevfc"
+            fi
+            run $args
+          fi
 
       # the same files on the data branch, for the Claude dashboard's daily refresh to copy
       - name: Save today's data to the data branch
