@@ -44,16 +44,16 @@ AVCAN_LEVEL = {"low": 1, "moderate": 2, "considerable": 3, "high": 4, "extreme":
 ICGC_LABEL = {1: "Low", 2: "Moderate", 3: "Considerable", 4: "High", 5: "Very high"}
 
 
-def get(url, params=None):
+def get(url, params=None, timeout=60, tries=4):
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers=UA)
-    for attempt in range(4):
+    for attempt in range(tries):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
         except (OSError, ValueError):
-            if attempt == 3:
+            if attempt == tries - 1:
                 raise
             import time
             time.sleep(3 * (attempt + 1))
@@ -1265,8 +1265,11 @@ def slf_stations(zone, imis, wind_codes, now, prev_rows):
     k = lambda v, f=1.0: None if v is None else v * f
     for code, name, elev in imis:
         try:
-            data = get(f"{SLF_API}/station/{code}/measurements", {"period_in_days": 7})
+            if slf_stations.down:  # the SLF server sometimes stops answering; then no other station is tried this run
+                raise OSError("SLF not answering this run")
+            data = get(f"{SLF_API}/station/{code}/measurements", {"period_in_days": 7}, timeout=20, tries=2)
         except (OSError, ValueError) as e:
+            slf_stations.down = slf_stations.down or isinstance(e, OSError)
             print("SLF station unavailable:", code, e)
             rows += [r for r in prev if r["station"] == name]
             continue
@@ -1291,6 +1294,7 @@ def slf_stations(zone, imis, wind_codes, now, prev_rows):
 
 
 slf_stations.last_wind = {}
+slf_stations.down = False
 
 
 MF_HOR = "https://files.data.gouv.fr/meteofrance/data/synchro_ftp/BASE/HOR/"
